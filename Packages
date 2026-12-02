@@ -84,10 +84,10 @@ Architecture: amd64
 Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
 Depends: libgtk-3-0 | libgtk-3-0t64, libasound2 | libasound2t64, libsecret-1-0, libunwind8, mpv, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav
 Filename: ./termiai-linux-1.1.21-amd64.deb
-Size: 26519580
-MD5sum: 872fbf6925c1bb8bd6895ae7180a756c
-SHA1: 289f5466437a62cc5309592e9623b64b05a021ef
-SHA256: e07af68046022560d5e079d6be5647b5882ee85a65912468a293f07de353e674
+Size: 26502552
+MD5sum: 4923e9dd7a0288d84bad2a17fe588453
+SHA1: e2eaa1353e3af8fd40cb717a55ab0e4ad9f46f76
+SHA256: 0c13a6fb8914e77f8b187e26909ec5f4b1846c9f34472a63b5b9cda5cfb68171
 Section: utils
 Priority: optional
 Homepage: https://github.com/ericwasepic127/termiai
@@ -104,10 +104,10 @@ Architecture: arm64
 Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
 Depends: libgtk-3-0 | libgtk-3-0t64, libasound2 | libasound2t64, libsecret-1-0, libunwind8, mpv, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav
 Filename: ./termiai-linux-1.1.21-arm64.deb
-Size: 23974928
-MD5sum: 87a90291a55bc5ce28ad524b8da0d2f3
-SHA1: c833b98989e6c65c1fcc31257371a3c78f75d7a0
-SHA256: 93375b508f58424f3e28becdfec24c5465cc323535983493590e0c0c4b118421
+Size: 23970984
+MD5sum: 03f881d3a5df1c18726a4170d6cc3f4e
+SHA1: 71a86ab2556f5e52a1ffd8db5dfda2c83a1e3184
+SHA256: ffdca467bbac37f62e3804a4d18f89083f4e3a995fff939ce666987b017c73d3
 Section: utils
 Priority: optional
 Homepage: https://github.com/ericwasepic127/termiai
@@ -124,10 +124,10 @@ Architecture: all
 Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
 Depends: python3, python3-pip, git
 Filename: ./termiai-source-pack.deb
-Size: 33322
-MD5sum: c96a6df226f272e83994c2d63d830744
-SHA1: 1e63566266303d90ea2d6d6508f4258c177bc18c
-SHA256: 76f6636996a3eb0d2e3a56dbac7111a6ebcfe659ee94034cadcfe056e7a47537
+Size: 33320
+MD5sum: 1e21eec5460a5c76bb9792f5b7161205
+SHA1: 256f3ff65fa46220289109bb9b103d17162c2720
+SHA256: edd55ebded740907cda1c758ef862a62843239a30d58526fac378f0634fe843e
 Section: utils
 Priority: optional
 Homepage: https://github.com/ericwasepic127/termiai
