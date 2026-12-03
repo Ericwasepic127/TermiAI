@@ -518,13 +518,14 @@ DEFAULTDATA = {
     "instantSearch": True,
     "maxToolLoop": 6,
     "customApi": False,
+    "customModel": "",
 }
 
 CHATJSON = LiveJson(CHATS)
 APPCONFIG = LiveJson(JOIN(CONFIGS, "appcfg.json"), default_data=DEFAULTDATA)
 URL = APPCONFIG.get("customUrl", BASEAIURL % "x") or BASEAIURL % "x" if APPCONFIG.get("customApi") else BASEAIURL % APPCONFIG.get("api", "x")
 KEY = APPCONFIG.get("customUrlApiKey") if APPCONFIG.get("customApi") else None
-MODEL = APPCONFIG.get("customApiModel") if APPCONFIG.get("customApi") else None
+MODEL = APPCONFIG.get("customModel") if APPCONFIG.get("customApi") else None
 INSTANTSEARCH = APPCONFIG.get("instantSearch", True)
 
 if __name__ == '__main__':
