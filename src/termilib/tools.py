@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Made by @Ericwasepic127
 
-import httpx, json, asyncio, platformdirs, os, threading as t, uuid, time, datetime, inspect, traceback, tempfile, sys
+import httpx, json, asyncio, platformdirs, os, threading as t, uuid, time, datetime, inspect, traceback, tempfile, sys, multiprocessing, shutil, subprocess
 
 try:
     RUNTIMEDIR = platformdirs.user_runtime_dir("TermiAI", ensure_exists=True)
@@ -13,6 +13,7 @@ CONFIGS = platformdirs.user_config_dir("TermiAI")
 DATA = platformdirs.user_data_dir("TermiAI")
 JOIN = os.path.join
 LIST = os.listdir
+llamapath = shutil.which("llama")
 CHATS = JOIN(CONFIGS, "chat.json")
 APPCONFIG = None
 CHATJSON = None
@@ -224,14 +225,6 @@ async def run_command(command="", at="", cmd=""):
         return {"stdout": "", "stderr": getattr(type(e), "__name__", "<Unknown error>") + ": " + str(e), "returncode": 1}
 
 @swrap
-def createChatList():
-    if CHATJSON is None:
-        return []
-    give = []
-    for idcard, detail in CHATJSON.items():
-        give.append()
-
-@swrap
 def createChatName(default=None):
     val = str(uuid.uuid4())
     if CHATJSON is None:
@@ -299,7 +292,7 @@ async def instantSearch(**kwargs):
 @awrap
 @unerror(False)
 async def search(noredirectinsta=False, **kwargs):
-    if not tools.APPCONFIG.get("searching"):
+    if not APPCONFIG.get("searching"):
         return {"error": "User disabled searching in settings. Please tell them enable. Once they tell enabled, try call it again"}
     data = kwargs.get("q") or kwargs.get("query") or kwargs.get("prompt")
     count = int(kwargs.get("count", 5))
@@ -508,6 +501,54 @@ class AsyncAI:
             append_message("", airesponse, clone, raw=True)
         self.data["messages"] = [c for c in clone if c.get("role") != "system"]
         return airesponse.get("content") or "AI empty response"
+
+class LlamaServer:
+    def __init__(self, modp, port=43210, threads=None):
+        if not llamapath:
+            raise FileNotFoundError("llama executable not found")
+
+        self.modp = modp
+        self.errpath = None
+        self.proc = None
+        self.port = port or 43210
+        self.th = str(
+            threads or max(1, multiprocessing.cpu_count() - 2)
+        )
+
+    def _buildc(self):
+        return [
+            llamapath,
+            "serve",
+            "--model", self.modp,
+            "--port", str(self.port),
+            "--ctx-size", "3072",
+            "--threads", self.th,
+            "--no-ui",
+        ]
+
+    def start(self):
+        if self.proc and self.proc.poll() is None:
+            return
+
+        self.proc = subprocess.Popen(
+            self._buildc(),
+            stdout=subprocess.DEVNULL,
+            stderr=self.errpath or subprocess.DEVNULL
+        )
+    @property
+    def running(self):
+        return self.proc is not None and self.proc.poll() is None
+    def stop(self):
+        if self.proc and self.proc.poll() is None:
+            self.proc.terminate()
+
+            try:
+                self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+                self.proc.wait()
+
+        self.proc = None
 
 DEFAULTDATA = {
     "dark": False,
