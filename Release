@@ -1,24 +1,24 @@
 Architectures: amd64 arm64
 Codename: stable
 Components: main
-Date: Wed, 02 Dec 2026 13:22:27 +0000
+Date: Thu, 03 Dec 2026 04:12:57 +0000
 Description: Official APT repository for TermiAI
 Label: TermiAI
 Origin: TermiAI
 Suite: stable
 MD5Sum:
- 9a08827f7187a5efaba0757451f6d03a             6554 Packages
- 7642ec4bde46407dfa0ae910c362b37f             1285 Packages.gz
- c07a6df786619dcf2225a44705b677c7              193 Release
+ 2978edb631623ee3611873dc1a4790ba             6558 Packages
+ 9a6471d448b38b8d432cb9c98300f51b             1284 Packages.gz
+ 344975917cc0a4f2065d34ce5f345604              193 Release
 SHA1:
- 80af819cb585eea8dfb22de507f5f9653e5795d3             6554 Packages
- 039d2f15b5cb9e08c47f24664c30dd9a4df43e8e             1285 Packages.gz
- 3373501f52d35809057b7ced0e0d39c63c1c7c5e              193 Release
+ 2dcd11089a059d3ec2f0a1ce377aa84a8ee711a1             6558 Packages
+ 5e295f021fb74ee8ba109ba3aa60709486dce173             1284 Packages.gz
+ 630e810416556fb3053d1bf1469259eb21500db0              193 Release
 SHA256:
- 3b43d6c2c618959997be87b74f8d60b5cb4468d0070ef46f4e2d4c099bc25465             6554 Packages
- ade44f9cdeb3252515f54a85f02fc235666516860139c87f5999c2d71bd9ba5b             1285 Packages.gz
- 363e361e355a2f2dd9c6d521803848adffca5d7cf4f1576be2314706913565c4              193 Release
+ 95049b416a36a4eade68b082953ee02b0828136809e1770e5458ee4042f9db31             6558 Packages
+ b5801d863a6210e151e8bd40d199803a5dbabfc7bc3827ff174ecde97d19f72a             1284 Packages.gz
+ 3baca058d38ccce04a47f979398a7eb3f641fd2a7ca00e86cf2a83297f2e265c              193 Release
 SHA512:
- b0ab4bec88ba9ef87bdcbf07b102b3d3168088aabe564172ff5b584d523a1124152cd602f53982b5778c33c4f1ce1d4abf18e7a28581e5c3effbfcc622ed2d76             6554 Packages
- cc4fb26d406523ffe7cd8f9189157340691527da253e44a09072e90fb4587ec236112f9792f86b729f774296df3bd0f11dbbdc400e3892e3d6f880b0874c51d4             1285 Packages.gz
- 83cca06c9ff742c6d60c30707a5208282f06865cf2d5ef577fadf000c33162fffc6cd7b295e485e8a9e76cd352ac5376c4127856e86ac56096d31c5b870d9e3d              193 Release
+ e06d222c7e845041803ff39e56efff97482200954294b366a9b33279b9718b41bfb1290dfc993814cf87d2939edf0e10ce949d47d4ff5da09672f4397d02a14e             6558 Packages
+ 09c75717c1368647821a91aee1820a66188255fbbb278de441d02afdeec74ac56c5e3502aa30a70d7fc7cdc7ac4d7896d0b83cb7974f578a5dc8e03f01cd279a             1284 Packages.gz
+ 59b4f93691330e9b7c11f8ca19b696ca0af3cc4ea1c21d44a17703df44a129c1d6a29bb3e90f7b11e1d35b54781ee823fba86388a6f21988fbe0b1ffaf65a934              193 Release
