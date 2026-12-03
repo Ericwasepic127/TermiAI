@@ -251,7 +251,7 @@ def main(page: ft.Page):
         if e.control.value == "c":
             tools.APPCONFIG["customApi"] = True
             api_key.disabled = endpoint.disabled = modelai.disabled = False
-            tools.MODEL = tools.APPCONFIG.get("customApiModel", "")
+            tools.MODEL = tools.APPCONFIG.get("customModel", "")
             tools.KEY = tools.APPCONFIG.get("customUrlApiKey", "")
             endpoint.value = tools.APPCONFIG.get("customUrl", "")
             api_key.value = tools.KEY
@@ -263,6 +263,7 @@ def main(page: ft.Page):
             tools.MODEL = tools.KEY = None
             tools.URL = tools.BASEAIURL % e.control.value
             page.run_task(tools.loop)
+        page.update()
     def toggle_visibility(e):
         api_key.password = not api_key.password
         toggle_btn.icon = ft.Icons.VISIBILITY_OFF if api_key.password else ft.Icons.VISIBILITY
