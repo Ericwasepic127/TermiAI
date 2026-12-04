@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 # Made by @Ericwasepic127
 
+@property
+def tools():
+   class d:
+      def __getattribute__(s, name):
+        return globals().get(name)
+      def __setattr__(s, n, v):
+         globals()[n] = v
+      def __delattr__(s, n):
+         del globals()[n]
+   return d()
+
 import httpx, json, asyncio, platformdirs, os, threading as t, uuid, time, datetime, inspect, traceback, tempfile, sys, multiprocessing, shutil, subprocess
 
 try:
