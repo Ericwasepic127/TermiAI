@@ -262,6 +262,10 @@ def main(page: ft.Page):
             tools.APPCONFIG["api"] = e.control.value
             tools.MODEL = tools.KEY = None
             tools.URL = tools.BASEAIURL % e.control.value
+            if e.control.value == "l":
+                tools.URL = "http://127.0.0.1:43210/v1/chat/completions"
+                tools.MODEL = "model.gguf"
+                
             page.run_task(tools.loop)
         page.update()
     def toggle_visibility(e):
@@ -287,6 +291,7 @@ def main(page: ft.Page):
             ft.dropdown.Option(key="3", text="Server in Singapore, Account index 0"),
             ft.dropdown.Option(key="4", text="Server in Frankfurt, Account index 1"),
             ft.dropdown.Option(key="c", text="Custom endpoint (must OpenAI-compatible)"),
+            *([ft.dropdown.Option(key="l", text="Local AI endpoint")] if tools.llamapath else [])
         ],
         value="c" if tools.APPCONFIG.get("customApi") else tools.APPCONFIG.get("api", "x")
     )
