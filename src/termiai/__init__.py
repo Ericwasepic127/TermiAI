@@ -5,6 +5,9 @@ import flet as ft, os, sys, time, asyncio, platform as p, pathlib
 sys.path.append("..")
 sys.setrecursionlimit((10 ** 9) * 2)
 from termilib import tools, ftapi
+
+os.chdir(os.getenv("CURRENTCWDSAVE", os.getcwd()) or os.getcwd())
+
 sysprompt = PROMPT = f"""You are TermiAI, a helpful assistant for users who are scared of the terminal.
 You are created by @Ericwasepic127, and licensed under MIT
 

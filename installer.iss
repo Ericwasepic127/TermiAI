@@ -34,6 +34,7 @@ SolidCompression=yes
 
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: addtopath; Description: "Add TermiAI to PATH (recommended)"; GroupDescription: "Advanced options:"; Flags: checkedonce
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\app"; Check: IsUpgrade
@@ -45,10 +46,15 @@ Type: files; Name: "{app}\*.dll"; Check: IsUpgrade
 
 [Files]
 Source: "{#BuildDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#BuildDir}\termi.bat"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{code:SafeAppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{code:SafeAppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName} (Terminal)"; Filename: "{app}\termi.bat"; IconFilename: "{app}\{#AppExe}"
+
+[Registry]
+Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Tasks: addtopath; Flags: preservestringtype
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#StringChange(AppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
@@ -86,5 +92,45 @@ begin
     until not FindNext(Rec);
   finally
     FindClose(Rec);
+  end;
+end;
+
+{ Custom procedure to parse out the path string upon uninstallation }
+procedure RemovePathFromEnvironment;
+var
+  OldPath, AppPath, CleanedPath: String;
+  P: Integer;
+begin
+  AppPath := ExpandConstant('{app}');
+  if RegQueryStringValue(HKCU, 'Environment', 'Path', OldPath) then
+  begin
+    { Look for both standard and semi-colon isolated permutations }
+    P := Pos(';' + UpperCase(AppPath), UpperCase(OldPath));
+    if P > 0 then
+    begin
+      Delete(OldPath, P, Length(AppPath) + 1);
+    end else
+    begin
+      P := Pos(UpperCase(AppPath) + ';', UpperCase(OldPath));
+      if P > 0 then
+      begin
+        Delete(OldPath, P, Length(AppPath) + 1);
+      end else
+      begin
+        P := Pos(UpperCase(AppPath), UpperCase(OldPath));
+        if P > 0 then Delete(OldPath, P, Length(AppPath));
+      end;
+    end;
+    
+    CleanedPath := OldPath;
+    RegWriteExpandStringValue(HKCU, 'Environment', 'Path', CleanedPath);
+  end;
+end;
+
+procedure CurUninstallStepChanged(JustAfterAnUninstallStep: TUninstallStep);
+begin
+  if JustAfterAnUninstallStep = usPostUninstall then
+  begin
+    RemovePathFromEnvironment;
   end;
 end;

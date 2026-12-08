@@ -1,0 +1,4 @@
+#!/bin/sh
+# Made by @Ericwasepic127
+
+CURRENTCWDSAVE="$(pwd)" /usr/lib/TermiAI/Terminal-Assistant-Interface "$@"
