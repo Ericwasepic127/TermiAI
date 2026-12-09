@@ -6,7 +6,10 @@ sys.path.append("..")
 sys.setrecursionlimit((10 ** 9) * 2)
 from termilib import tools, ftapi
 
-os.chdir(os.getenv("CURRENTCWDSAVE", os.getcwd()) or os.getcwd())
+try:
+    os.chdir(os.getenv("CURRENTCWDSAVE", os.getcwd()) or os.getcwd())
+except:
+    pass
 
 sysprompt = PROMPT = f"""You are TermiAI, a helpful assistant for users who are scared of the terminal.
 You are created by @Ericwasepic127, and licensed under MIT
@@ -237,7 +240,10 @@ def main(page: ft.Page):
             page.update()
         page.run_task(wait_and_done)
     def modChange(e):
-        tools.APPCONFIG["customModel"] = modelai.value
+        if tools.APPCONFIG.get("api") != "l":
+            tools.APPCONFIG["customModel"] = modelai.value
+        else:
+            tools.APPCONFIG["customLocation"] = modelai.value
         tools.MODEL = modelai.value
         async def wait_and_done():
             modelai.disabled = True
@@ -265,10 +271,12 @@ def main(page: ft.Page):
             tools.APPCONFIG["api"] = e.control.value
             tools.MODEL = tools.KEY = None
             tools.URL = tools.BASEAIURL % e.control.value
+            endpoint.value = api_key.value = modelai.value = ""
             if e.control.value == "l":
                 tools.URL = "http://127.0.0.1:43210/v1/chat/completions"
-                tools.MODEL = "model.gguf"
-                
+                tools.MODEL = tools.APPCONFIG.get("customLocation", tools.JOIN(pathlib.Path.home(), ".termimodel.gguf"))
+                modelai.value = tools.MODEL
+                modelai.disabled = False
             page.run_task(tools.loop)
         page.update()
     def toggle_visibility(e):
@@ -279,7 +287,7 @@ def main(page: ft.Page):
     endpoint = ft.TextField(disabled=not tools.APPCONFIG.get("customApi"), label="Custom endpoint URL", value=tools.URL if tools.APPCONFIG.get("customApi") else "", on_submit=endChange, expand=True)
     emark = ft.Icon(ft.Icons.KEYBOARD_RETURN)
     toggle_btn = ft.IconButton(icon=ft.Icons.VISIBILITY_OFF, on_click=toggle_visibility)
-    modelai = ft.TextField(disabled=not tools.APPCONFIG.get("customApi"), label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("customApi") else "", on_submit=modChange, expand=True)
+    modelai = ft.TextField(disabled=not tools.APPCONFIG.get("customApi") or tools.APPCONFIG.get("customApi") == "l", label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("customApi") else "", on_submit=modChange, expand=True)
     modelaico = ft.Icon(ft.Icons.KEYBOARD_RETURN)
     arow = ft.Row(controls=[api_key, toggle_btn])
     erow = ft.Row(controls=[endpoint, emark])

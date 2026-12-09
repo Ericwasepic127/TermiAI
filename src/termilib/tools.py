@@ -12,7 +12,7 @@ def tools():
          del globals()[n]
    return d()
 
-import httpx, json, asyncio, platformdirs, os, threading as t, uuid, time, datetime, inspect, traceback, tempfile, sys, multiprocessing, shutil, subprocess
+import httpx, json, asyncio, platformdirs, os, threading as t, uuid, time, datetime, inspect, traceback, tempfile, sys, multiprocessing, shutil, subprocess, pathlib
 
 try:
     RUNTIMEDIR = platformdirs.user_runtime_dir("TermiAI", ensure_exists=True)
@@ -571,13 +571,14 @@ DEFAULTDATA = {
     "maxToolLoop": 6,
     "customApi": False,
     "customModel": "",
+    "customLocation": JOIN(pathlib.Path.home(), ".termimodel.gguf"),
 }
 
 CHATJSON = LiveJson(CHATS)
 APPCONFIG = LiveJson(JOIN(CONFIGS, "appcfg.json"), default_data=DEFAULTDATA)
 URL = APPCONFIG.get("customUrl", BASEAIURL % "x") or BASEAIURL % "x" if APPCONFIG.get("customApi") else BASEAIURL % APPCONFIG.get("api", "x")
 KEY = APPCONFIG.get("customUrlApiKey") if APPCONFIG.get("customApi") else None
-MODEL = APPCONFIG.get("customModel") if APPCONFIG.get("customApi") else None
+MODEL = APPCONFIG.get("customModel") if APPCONFIG.get("customApi") else (APPCONFIG.get("customLocation") if APPCONFIG.get("api") == "l" else "")
 INSTANTSEARCH = APPCONFIG.get("instantSearch", True)
 
 if __name__ == '__main__':
