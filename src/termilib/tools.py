@@ -260,7 +260,7 @@ async def post(data):
                 h["Authorization"] = "Bearer " + KEY
             if MODEL:
                 data["model"] = MODEL
-            r = await client.post(URL or "https://ai-proxy-x.onrender.com/", content=json.dumps(data), headers=h, timeout=120, follow_redirects=True)
+            r = await client.post(("http://" if URL else "") + URL.strip("https://").rstrip("http://") or "https://ai-proxy-x.onrender.com/", content=json.dumps(data), headers=h, timeout=120, follow_redirects=True)
             m = r.json()
             if isinstance(m, list):
                 try:
@@ -526,6 +526,7 @@ class LlamaServer:
             threads or max(1, multiprocessing.cpu_count() - 2)
         )
 
+    @swrap
     def _buildc(self):
         return [
             llamapath,
@@ -537,6 +538,7 @@ class LlamaServer:
             "--no-ui",
         ]
 
+    @swrap
     def start(self):
         if self.proc and self.proc.poll() is None:
             return
@@ -547,8 +549,10 @@ class LlamaServer:
             stderr=self.errpath or subprocess.DEVNULL
         )
     @property
+    @swrap
     def running(self):
         return self.proc is not None and self.proc.poll() is None
+    @swrap
     def stop(self):
         if self.proc and self.proc.poll() is None:
             self.proc.terminate()
@@ -572,6 +576,7 @@ DEFAULTDATA = {
     "customApi": False,
     "customModel": "",
     "customLocation": JOIN(pathlib.Path.home(), ".termimodel.gguf"),
+    'localMod': False,
 }
 
 CHATJSON = LiveJson(CHATS)

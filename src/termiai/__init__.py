@@ -240,10 +240,10 @@ def main(page: ft.Page):
             page.update()
         page.run_task(wait_and_done)
     def modChange(e):
-        if tools.APPCONFIG.get("api") != "l":
-            tools.APPCONFIG["customModel"] = modelai.value
-        else:
+        if tools.APPCONFIG.get("api") == "l":
             tools.APPCONFIG["customLocation"] = modelai.value
+        else:
+            tools.APPCONFIG["customModel"] = modelai.value
         tools.MODEL = modelai.value
         async def wait_and_done():
             modelai.disabled = True
@@ -259,6 +259,7 @@ def main(page: ft.Page):
     def server_select(e):
         if e.control.value == "c":
             tools.APPCONFIG["customApi"] = True
+            tools.APPCONFIG["api"] = "c"
             api_key.disabled = endpoint.disabled = modelai.disabled = False
             tools.MODEL = tools.APPCONFIG.get("customModel", "")
             tools.KEY = tools.APPCONFIG.get("customUrlApiKey", "")
@@ -277,6 +278,7 @@ def main(page: ft.Page):
                 tools.MODEL = tools.APPCONFIG.get("customLocation", tools.JOIN(pathlib.Path.home(), ".termimodel.gguf"))
                 modelai.value = tools.MODEL
                 modelai.disabled = False
+                tools.APPCONFIG["localMod"] = True
             page.run_task(tools.loop)
         page.update()
     def toggle_visibility(e):
@@ -287,7 +289,7 @@ def main(page: ft.Page):
     endpoint = ft.TextField(disabled=not tools.APPCONFIG.get("customApi"), label="Custom endpoint URL", value=tools.URL if tools.APPCONFIG.get("customApi") else "", on_submit=endChange, expand=True)
     emark = ft.Icon(ft.Icons.KEYBOARD_RETURN)
     toggle_btn = ft.IconButton(icon=ft.Icons.VISIBILITY_OFF, on_click=toggle_visibility)
-    modelai = ft.TextField(disabled=not tools.APPCONFIG.get("customApi") or tools.APPCONFIG.get("customApi") == "l", label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("customApi") else "", on_submit=modChange, expand=True)
+    modelai = ft.TextField(disabled=not (tools.APPCONFIG.get("localMod") or tools.APPCONFIG.get("customApi")), label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("customApi") or tools.APPCONFIG.get("localMod") else "", on_submit=modChange, expand=True)
     modelaico = ft.Icon(ft.Icons.KEYBOARD_RETURN)
     arow = ft.Row(controls=[api_key, toggle_btn])
     erow = ft.Row(controls=[endpoint, emark])
