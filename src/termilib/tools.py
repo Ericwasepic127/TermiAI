@@ -518,7 +518,7 @@ class LlamaServer:
         if not llamapath:
             raise FileNotFoundError("llama executable not found")
 
-        self.modp = modp
+        self.modp = Object(modp)
         self.errpath = None
         self.proc = None
         self.port = port or 43210
@@ -531,7 +531,7 @@ class LlamaServer:
         return [
             llamapath,
             "serve",
-            "--model", self.modp,
+            "--model", self.modp.get(),
             "--port", str(self.port),
             "--ctx-size", "3072",
             "--threads", self.th,
@@ -585,6 +585,8 @@ URL = APPCONFIG.get("customUrl", BASEAIURL % "x") or BASEAIURL % "x" if APPCONFI
 KEY = APPCONFIG.get("customUrlApiKey") if APPCONFIG.get("customApi") else None
 MODEL = APPCONFIG.get("customModel") if APPCONFIG.get("customApi") else (APPCONFIG.get("customLocation") if APPCONFIG.get("api") == "l" else "")
 INSTANTSEARCH = APPCONFIG.get("instantSearch", True)
+if llamapath:
+    LLAMAMOD = LlamaServer(APPCONFIG.get("customLocation"))
 
 if __name__ == '__main__':
     VERBOSE = True
