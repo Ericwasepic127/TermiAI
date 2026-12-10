@@ -146,6 +146,8 @@ def loadChatFromJson(page, name, dlg):
     data = tools.loadChat(name  + ".json")
     chat = setup_ai(data)
     async def onsend(m):
+        if not tools.LLAMAMOD.running and tools.llamapath and tools.APPCONFIG.get("localMod"):
+            tools.LLAMAMOD.start()
         tools.CHATJSON[name] = [tools.CHATJSON[name][0], time.time()]
         @tools.awrap
         @tools.unerror(False)
@@ -276,6 +278,10 @@ def main(page: ft.Page):
             if e.control.value == "l":
                 tools.URL = "http://127.0.0.1:43210/v1/chat/completions"
                 tools.MODEL = tools.APPCONFIG.get("customLocation", tools.JOIN(pathlib.Path.home(), ".termimodel.gguf"))
+                if tools.LLAMAMOD.running:
+                    tools.LLAMAMOD.stop()
+                tools.LLAMAMOD.modp.set(tools.MODEL)
+                tools.LLAMAMOD.start()
                 modelai.value = tools.MODEL
                 modelai.disabled = False
                 tools.APPCONFIG["localMod"] = True
