@@ -118,6 +118,8 @@ def chatElem(page: ft.Page, dlg):
         dlg.actions = [ft.Button(content="YES, I'm sure", on_click=ok), ft.Button(content="CANCEL", on_click=lambda e: page.pop_dialog())]
         page.show_dialog(dlg)
     async def onsend(m):
+        if not tools.LLAMAMOD.running and tools.llamapath and tools.APPCONFIG.get("localMod"):
+            tools.LLAMAMOD.start()
         tools.CHATJSON[name] = [tools.CHATJSON[name][0], time.time()]
         @tools.awrap
         @tools.unerror(False)
@@ -190,7 +192,8 @@ def loadChatFromJson(page, name, dlg):
 async def bping():
     tools.ping_runs = True
     while True:
-        await tools.loop()
+        if not tools.APPCONFIG.get("customApi") or not tools.APPCONFIG.get("localMod"):
+            await tools.loop()
         if tools.VERBOSE:
             print("-----PING!-----")
         await asyncio.sleep(13.75 * 60)
@@ -242,10 +245,7 @@ def main(page: ft.Page):
             page.update()
         page.run_task(wait_and_done)
     def modChange(e):
-        if tools.APPCONFIG.get("api") == "l":
-            tools.APPCONFIG["customLocation"] = modelai.value
-        else:
-            tools.APPCONFIG["customModel"] = modelai.value
+        tools.APPCONFIG["customModel"] = modelai.value
         tools.MODEL = modelai.value
         async def wait_and_done():
             modelai.disabled = True
@@ -259,6 +259,7 @@ def main(page: ft.Page):
             page.update()
         page.run_task(wait_and_done)
     def server_select(e):
+        localllm.disabled = True
         if e.control.value == "c":
             tools.APPCONFIG["customApi"] = True
             tools.APPCONFIG["api"] = "c"
@@ -271,19 +272,18 @@ def main(page: ft.Page):
         else:
             api_key.disabled = endpoint.disabled = modelai.disabled = True
             tools.APPCONFIG["customApi"] = False
-            tools.APPCONFIG["api"] = e.control.value
+            tools.APPCONFIG["api"] = e.control.value if e.control.value != "l" else tools.APPCONFIG.get("api")
             tools.MODEL = tools.KEY = None
             tools.URL = tools.BASEAIURL % e.control.value
             endpoint.value = api_key.value = modelai.value = ""
             if e.control.value == "l":
                 tools.URL = "http://127.0.0.1:43210/v1/chat/completions"
                 tools.MODEL = tools.APPCONFIG.get("customLocation", tools.JOIN(pathlib.Path.home(), ".termimodel.gguf"))
+                tools.LLAMAMOD.modp.set(tools.MODEL)
                 if tools.LLAMAMOD.running:
                     tools.LLAMAMOD.stop()
-                tools.LLAMAMOD.modp.set(tools.MODEL)
-                tools.LLAMAMOD.start()
-                modelai.value = tools.MODEL
-                modelai.disabled = False
+                    tools.LLAMAMOD.start()
+                localllm.disabled = False
                 tools.APPCONFIG["localMod"] = True
             page.run_task(tools.loop)
         page.update()
@@ -295,8 +295,9 @@ def main(page: ft.Page):
     endpoint = ft.TextField(disabled=not tools.APPCONFIG.get("customApi"), label="Custom endpoint URL", value=tools.URL if tools.APPCONFIG.get("customApi") else "", on_submit=endChange, expand=True)
     emark = ft.Icon(ft.Icons.KEYBOARD_RETURN)
     toggle_btn = ft.IconButton(icon=ft.Icons.VISIBILITY_OFF, on_click=toggle_visibility)
-    modelai = ft.TextField(disabled=not (tools.APPCONFIG.get("localMod") or tools.APPCONFIG.get("customApi")), label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("customApi") or tools.APPCONFIG.get("localMod") else "", on_submit=modChange, expand=True)
+    modelai = ft.TextField(disabled=not tools.APPCONFIG.get("customApi"), label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("customApi") else "", on_submit=modChange, expand=True)
     modelaico = ft.Icon(ft.Icons.KEYBOARD_RETURN)
+    localllm = ft.TextField(disabled=not tools.APPCONFIG.get("localMod"), label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("localMod") else "", on_submit=modChange, expand=True)
     arow = ft.Row(controls=[api_key, toggle_btn])
     erow = ft.Row(controls=[endpoint, emark])
     mrow = ft.Row(controls=[modelai, modelaico])

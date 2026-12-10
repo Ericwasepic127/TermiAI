@@ -260,6 +260,7 @@ async def post(data):
                 h["Authorization"] = "Bearer " + KEY
             if MODEL:
                 data["model"] = MODEL
+            data["reasoning_effort"] = EFFORT or "none"
             r = await client.post(("http://" if URL else "") + URL.strip("https://").rstrip("http://") or "https://ai-proxy-x.onrender.com/", content=json.dumps(data), headers=h, timeout=120, follow_redirects=True)
             m = r.json()
             if isinstance(m, list):
@@ -577,6 +578,7 @@ DEFAULTDATA = {
     "customModel": "",
     "customLocation": JOIN(pathlib.Path.home(), ".termimodel.gguf"),
     'localMod': False,
+    "reasoning_effort": "none",
 }
 
 CHATJSON = LiveJson(CHATS)
@@ -585,6 +587,7 @@ URL = APPCONFIG.get("customUrl", BASEAIURL % "x") or BASEAIURL % "x" if APPCONFI
 KEY = APPCONFIG.get("customUrlApiKey") if APPCONFIG.get("customApi") else None
 MODEL = APPCONFIG.get("customModel") if APPCONFIG.get("customApi") else (APPCONFIG.get("customLocation") if APPCONFIG.get("api") == "l" else "")
 INSTANTSEARCH = APPCONFIG.get("instantSearch", True)
+EFFORT = APPCONFIG.get("reasoning_effort")
 if llamapath:
     LLAMAMOD = LlamaServer(APPCONFIG.get("customLocation"))
 
