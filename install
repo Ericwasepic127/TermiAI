@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 set -o pipefail
 
 if [ "${EUID:-$(id -u)}" -ne 0 ]; then
