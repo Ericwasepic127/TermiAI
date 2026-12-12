@@ -12,7 +12,7 @@ def tools():
          del globals()[n]
    return d()
 
-import httpx, json, asyncio, platformdirs, os, threading as t, uuid, time, datetime, inspect, traceback, tempfile, sys, multiprocessing, shutil, subprocess, pathlib
+import httpx, json, asyncio, platformdirs, os, threading as t, uuid, time, datetime, inspect, traceback, tempfile, sys, multiprocessing, shutil, subprocess, pathlib, requests
 
 try:
     RUNTIMEDIR = platformdirs.user_runtime_dir("TermiAI", ensure_exists=True)
@@ -260,7 +260,9 @@ async def post(data):
                 h["Authorization"] = "Bearer " + KEY
             if MODEL:
                 data["model"] = MODEL
-            data["reasoning_effort"] = EFFORT or "none"
+                if VERBOSE:
+                    print("[post]: MODEL:", MODEL)
+            #data["reasoning_effort"] = EFFORT or "none"
             r = await client.post(("http://" if URL else "") + URL.strip("https://").rstrip("http://") or "https://ai-proxy-x.onrender.com/", content=json.dumps(data), headers=h, timeout=120, follow_redirects=True)
             m = r.json()
             if isinstance(m, list):
@@ -529,6 +531,9 @@ class LlamaServer:
 
     @swrap
     def _buildc(self):
+        self.log("model path:", self.modp.get())
+        self.log("port:", self.port)
+        self.log("threads:", self.th)
         return [
             llamapath,
             "serve",
@@ -537,33 +542,61 @@ class LlamaServer:
             "--ctx-size", "3072",
             "--threads", self.th,
             "--no-ui",
+            "--reasoning", "off",
+            "--host", "127.0.0.1",
+            "--reasoning-budget", "0"
         ]
 
     @swrap
     def start(self):
         if self.proc and self.proc.poll() is None:
+            self.log("process existed")
             return
-
         self.proc = subprocess.Popen(
             self._buildc(),
             stdout=subprocess.DEVNULL,
             stderr=self.errpath or subprocess.DEVNULL
         )
+        time.sleep(1)
+        self.log("process spawned")
     @property
     @swrap
     def running(self):
         return self.proc is not None and self.proc.poll() is None
+    @property
+    @swrap
+    def healthcheck(self):
+        if self.proc and self.proc.poll() is None:
+            return
+        try:
+            return requests.get(f"http://127.0.0.1:{self.port}/health").json()["status"] == "ok"
+        except:
+            return False
+    def log(self, *v):
+        if VERBOSE:
+            print("[local_server_controller]:", *v)
+    @property
+    @swrap
+    def wait_until_start(self):
+        if self.proc and self.proc.poll() is None:
+            return False
+        while 1:
+            if self.healthcheck:
+                break
+            else:
+                self.log("not started")
+                time.sleep(.25)
+        return True
     @swrap
     def stop(self):
         if self.proc and self.proc.poll() is None:
             self.proc.terminate()
-
             try:
                 self.proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
                 self.proc.wait()
-
+        self.log("stopped")
         self.proc = None
 
 DEFAULTDATA = {
@@ -583,9 +616,9 @@ DEFAULTDATA = {
 
 CHATJSON = LiveJson(CHATS)
 APPCONFIG = LiveJson(JOIN(CONFIGS, "appcfg.json"), default_data=DEFAULTDATA)
-URL = APPCONFIG.get("customUrl", BASEAIURL % "x") or BASEAIURL % "x" if APPCONFIG.get("customApi") else BASEAIURL % APPCONFIG.get("api", "x")
+URL = "http://127.0.0.1:43210/v1/chat/completions" if APPCONFIG.get('localMod') else (APPCONFIG.get("customUrl", BASEAIURL % "x") or BASEAIURL % "x" if APPCONFIG.get("customApi") else BASEAIURL % APPCONFIG.get("api", "x"))
 KEY = APPCONFIG.get("customUrlApiKey") if APPCONFIG.get("customApi") else None
-MODEL = APPCONFIG.get("customModel") if APPCONFIG.get("customApi") else (APPCONFIG.get("customLocation") if APPCONFIG.get("api") == "l" else "")
+MODEL = APPCONFIG.get("customModel") if APPCONFIG.get("customApi") else ""
 INSTANTSEARCH = APPCONFIG.get("instantSearch", True)
 EFFORT = APPCONFIG.get("reasoning_effort")
 if llamapath:

@@ -65,6 +65,17 @@ Format your response with Markdown.
 """
 tools.VERBOSE = "--verbose" in sys.argv
 
+def window_event(e):
+    page = ft.context.page
+    if e.type == ft.WindowEventType.CLOSE:
+        if tools.llamapath and tools.LLAMAMOD.running:
+            tools.LLAMAMOD.stop()
+            if tools.LLAMAMOD.running:
+                tools.LLAMAMOD.stop()
+        page.window.prevent_close = False
+        page.window.on_event = None
+        page.run_task(page.window.destroy)
+
 def setup_ai(data):
     page = ft.context.page
     dialog = ft.AlertDialog(
@@ -120,6 +131,7 @@ def chatElem(page: ft.Page, dlg):
     async def onsend(m):
         if not tools.LLAMAMOD.running and tools.llamapath and tools.APPCONFIG.get("localMod"):
             tools.LLAMAMOD.start()
+            tools.LLAMAMOD.log("proc spawned?", "yes" if tools.LLAMAMOD.wait_until_start else "no")
         tools.CHATJSON[name] = [tools.CHATJSON[name][0], time.time()]
         @tools.awrap
         @tools.unerror(False)
@@ -150,6 +162,7 @@ def loadChatFromJson(page, name, dlg):
     async def onsend(m):
         if not tools.LLAMAMOD.running and tools.llamapath and tools.APPCONFIG.get("localMod"):
             tools.LLAMAMOD.start()
+            tools.LLAMAMOD.log("proc spawned?", "yes" if tools.LLAMAMOD.wait_until_start else "no")
         tools.CHATJSON[name] = [tools.CHATJSON[name][0], time.time()]
         @tools.awrap
         @tools.unerror(False)
@@ -313,7 +326,7 @@ def main(page: ft.Page):
             ft.dropdown.Option(key="c", text="Custom endpoint (must OpenAI-compatible)"),
             *([ft.dropdown.Option(key="l", text="Local AI endpoint")] if tools.llamapath else [])
         ],
-        value="c" if tools.APPCONFIG.get("customApi") else tools.APPCONFIG.get("api", "x")
+        value="l" if tools.llamapath and tools.APPCONFIG.get("localMod") else ("c" if tools.APPCONFIG.get("customApi") else tools.APPCONFIG.get("api", "x"))
     )
     def search_select(e):
         v = int(e.control.value)
@@ -402,6 +415,8 @@ def main(page: ft.Page):
             sideItems.append(x)
     sideBar = ftapi.createSideBar(page, sideItems)
     page.add(sideBar)
+    page.window.prevent_close = True
+    page.window.on_event = window_event
 
 def ftmain():
     try:
@@ -413,6 +428,9 @@ def ftmain():
     except:
         import traceback; traceback.print_exc()
         return 1
+    finally:
+        if tools.llamapath and tools.LLAMAMOD.running:
+            tools.LLAMAMOD.stop()
 
 if __name__ == '__main__':
     sys.exit(ftmain())
