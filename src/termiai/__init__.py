@@ -65,6 +65,40 @@ Format your response with Markdown.
 """
 tools.VERBOSE = "--verbose" in sys.argv
 
+async def localdown(page, dlg, model_path):
+    page.pop_dialog()
+    
+    progress_bar = ft.ProgressBar(value=0)
+    status_text = ft.Text("Downloading... 0%")
+    
+    progress_dlg = ft.AlertDialog(
+        title=ft.Text("Downloading Model"),
+        content=ft.Column([status_text, progress_bar]),
+        on_dismiss=lambda e: None 
+    )
+    page.show_dialog(progress_dlg)
+    
+    progress_obj = tools.Object()
+    page.run_task(tools.download_file, "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf", model_path, progress_obj)
+    
+    while True:
+        p_data = progress_obj.get()
+        if p_data is not None:
+            percent = round(p_data["down"] / p_data["tot"], 2)
+            progress_bar.value = max(min(percent, 1.0), 0.0)
+            status_text.value = f"Downloading... {round(percent * 100)}%"
+            page.update()
+            
+            if percent >= 1.0:
+                for i in "54321":
+                    status_text.value = "Download Complete! Closing in %s" % i
+                    page.update()
+                    await asyncio.sleep(1)
+                break
+                
+        await asyncio.sleep(0.15)
+    page.pop_dialog()
+
 def window_event(e):
     page = ft.context.page
     if e.type == ft.WindowEventType.CLOSE:
@@ -274,7 +308,7 @@ def main(page: ft.Page):
             page.update()
         page.run_task(wait_and_done)
     def server_select(e):
-        localllm.disabled = True
+        tools.APPCONFIG["localMod"] = False
         if e.control.value == "c":
             tools.APPCONFIG["customApi"] = True
             tools.APPCONFIG["api"] = "c"
@@ -292,13 +326,27 @@ def main(page: ft.Page):
             tools.URL = tools.BASEAIURL % e.control.value
             endpoint.value = api_key.value = modelai.value = ""
             if e.control.value == "l":
+                model_path = tools.APPCONFIG.get("customLocation", tools.JOIN(pathlib.Path.home(), ".termimodel.gguf"))
+                if not os.path.exists(model_path):
+                    status_text = ft.Text("This is required to run local AI model")
+                    dlg = ft.AlertDialog(
+                        title=ft.Text("Download Model?"),
+                        content=ft.Column([
+                         ft.Text("The model file is missing. Download 1.2GB the model?"),
+                         status_text,
+                    ]),
+                    actions=[
+                        ft.Button("Yes", on_click=lambda e: page.run_task(localdown, page, dlg, model_path)),
+                        ft.Button("No", on_click=lambda e: page.pop_dialog() or setattr(choose_server, "value", "x"))
+                    ]
+                    )
+                    page.show_dialog(dlg)
                 tools.URL = "http://127.0.0.1:43210/v1/chat/completions"
                 tools.MODEL = tools.APPCONFIG.get("customLocation", tools.JOIN(pathlib.Path.home(), ".termimodel.gguf"))
                 tools.LLAMAMOD.modp.set(tools.MODEL)
                 if tools.LLAMAMOD.running:
                     tools.LLAMAMOD.stop()
                     tools.LLAMAMOD.start()
-                localllm.disabled = False
                 tools.APPCONFIG["localMod"] = True
             page.run_task(tools.loop)
         page.update()
@@ -312,7 +360,6 @@ def main(page: ft.Page):
     toggle_btn = ft.IconButton(icon=ft.Icons.VISIBILITY_OFF, on_click=toggle_visibility)
     modelai = ft.TextField(disabled=not tools.APPCONFIG.get("customApi"), label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("customApi") else "", on_submit=modChange, expand=True)
     modelaico = ft.Icon(ft.Icons.KEYBOARD_RETURN)
-    localllm = ft.TextField(disabled=not tools.APPCONFIG.get("localMod"), label="AI Model for Custom Endpoint", value=tools.MODEL if tools.APPCONFIG.get("localMod") else "", on_submit=modChange, expand=True)
     arow = ft.Row(controls=[api_key, toggle_btn])
     erow = ft.Row(controls=[endpoint, emark])
     mrow = ft.Row(controls=[modelai, modelaico])

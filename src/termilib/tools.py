@@ -93,6 +93,33 @@ def verbose_err(*a):
     if VERBOSE and all(a):
         traceback.print_exception(*a)
 
+async def download_file(url, save_path, progress_obj=None):
+    async with httpx.AsyncClient() as client:
+        async with client.stream("GET", url, follow_redirects=True) as response:
+            response.raise_for_status()
+            downloaded_bytes = 0
+            file_size = int(response.headers.get("Content-Length", 0))
+            with open(save_path, "wb") as file:
+                async for chunk in response.aiter_bytes(chunk_size=8192):
+                    file.write(chunk)
+                    downloaded_bytes += len(chunk)
+                    if isinstance(progress_obj, Object):
+                        progress_obj.set({"down": downloaded_bytes, "tot": file_size})
+
+async def download_file_old(url, save_path, progress_obj=None):
+    async with httpx.AsyncClient() as client:
+        async with client.stream("GET", url, follow_redirects=True) as response:
+            response.raise_for_status()
+            downloaded_bytes = 0
+            file_size = round(int(response.headers.get("Content-Length")))
+            with open(save_path, "wb") as file:
+                async for chunk in response.aiter_bytes(chunk_size=8192):
+                    file.write(chunk)
+                    downloaded_bytes += len(chunk)
+                    if isinstance(progress_obj, Object):
+                        progress_obj.set({"down": downloaded_bytes, "tot": file_size})
+                        yield
+
 def unerror(is_sync=True, onerror=verbose_err):
     """
      Reccomended wrapper for tool call functions
