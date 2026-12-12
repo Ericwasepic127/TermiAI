@@ -253,7 +253,7 @@ def append_message(role, message, var, raw=False):
 
 @awrap
 async def post(data):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(trust_env=False) as client:
         try:
             h = {"Content-Type": "application/json"}
             if KEY:
@@ -262,8 +262,8 @@ async def post(data):
                 data["model"] = MODEL
                 if VERBOSE:
                     print("[post]: MODEL:", MODEL)
-            #data["reasoning_effort"] = EFFORT or "none"
-            r = await client.post(("http://" if URL else "") + URL.strip("https://").rstrip("http://") or "https://ai-proxy-x.onrender.com/", content=json.dumps(data), headers=h, timeout=120, follow_redirects=True)
+            data["reasoning_effort"] = EFFORT or "none"
+            r = await client.post(URL if URL.startswith(("http://", "https://")) else f"http://{URL}" or "https://ai-proxy-x.onrender.com/", content=json.dumps(data), headers=h, timeout=120, follow_redirects=True)
             m = r.json()
             if isinstance(m, list):
                 try:
@@ -543,7 +543,6 @@ class LlamaServer:
             "--threads", self.th,
             "--no-ui",
             "--reasoning", "off",
-            "--host", "127.0.0.1",
             "--reasoning-budget", "0"
         ]
 
@@ -557,7 +556,7 @@ class LlamaServer:
             stdout=subprocess.DEVNULL,
             stderr=self.errpath or subprocess.DEVNULL
         )
-        time.sleep(1)
+        time.sleep(2.3)
         self.log("process spawned")
     @property
     @swrap
@@ -586,7 +585,7 @@ class LlamaServer:
             else:
                 self.log("not started")
                 time.sleep(.25)
-        return True
+        return self.healthcheck
     @swrap
     def stop(self):
         if self.proc and self.proc.poll() is None:
