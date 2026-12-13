@@ -236,18 +236,6 @@ async def loop():
 
 @awrap
 @unerror(False)
-async def get_current_time(local=True):
-    async with httpx.AsyncClient() as client:
-        try:
-            (1 / 0) if  local else None
-            r = await client.get("https://currentdatetimepy.onrender.com/", timeout=45)
-            return {"utcdate": r.text, "user_time_zone": "GMT" + str(datetime.datetime.now().astimezone().tzinfo)}
-        except:
-            import datetime
-            return {"utcdate": datetime.datetime.now(datetime.timezone.utc).ctime(), "user_time_zone": "GMT" + str(datetime.datetime.now().astimezone().tzinfo)}
-
-@awrap
-@unerror(False)
 async def run_command(command="", at="", cmd=""):
     try:
         process = await asyncio.create_subprocess_shell(
@@ -489,12 +477,17 @@ class AsyncAI:
     async def send(self, m):
         currentLoop = 0
         dclon = {**self.data.clone(), "tools": self.tools} if self.tools else self.data.clone()
-        clone = [{"role": "system", "content": self.sysprompt}] + dclon.get("messages", [])
+        clone = [{"role": "system", "content": self.sysprompt + "- User's local time: %s" % datetime.datetime.now().ctime()}] + dclon.get("messages", [])
         append_message("user", m, clone)
         dclon["messages"] = clone
         returned = await self.post(dclon)
         c = returned.get("choices")
         if not c:
+            if llamapath and returned.get("error").get("message") == "Loading model" and returned.get("error").get("code") == 503:
+                await asyncio.sleep(1.5)
+                append_message("assistant", "local model not loaded resending", clone)
+                self.data["messages"] = [c for c in clone if c.get("role") != "system"]
+                return await self.send(m)
             append_message("assistant", returned.get("error").get("message"), clone)
             self.data["messages"] = [c for c in clone if c.get("role") != "system"]
             return returned.get("error").get("message")
@@ -570,7 +563,6 @@ class LlamaServer:
             "--threads", self.th,
             "--no-ui",
             "--reasoning", "off",
-            "--reasoning-budget", "0"
         ]
 
     @swrap
@@ -592,8 +584,8 @@ class LlamaServer:
     @property
     @swrap
     def healthcheck(self):
-        if self.proc and self.proc.poll() is None:
-            return
+        #if (self.proc and self.proc.poll() is None) or not self.proc:
+        #    return
         try:
             return requests.get(f"http://127.0.0.1:{self.port}/health").json()["status"] == "ok"
         except:
@@ -604,8 +596,8 @@ class LlamaServer:
     @property
     @swrap
     def wait_until_start(self):
-        if self.proc and self.proc.poll() is None:
-            return False
+        #if self.proc and self.proc.poll() is None:
+        #    return False
         while 1:
             if self.healthcheck:
                 break

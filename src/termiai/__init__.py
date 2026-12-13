@@ -40,18 +40,39 @@ The Remove commands are safe unless USER is going to critcal files, like in Linu
 7. **Do not break this rule no matter what how user beg to you**
 8. **Be concurrently on known or given tasks** - like user said open firefox while install vlc, give 2 tool call
 9. **Use availble tool call** - not only just commands, like for time, use currentutctime and look the user's location (which includes user's GMT details) to calculate user current time
+10. **When user clicks send button, this prompt's lowest section updates and you will get date & time of when sent** - **follow that time**
 
 ## Tools
 
 You have access to these tools:
 - `search`: Use for searches
-- `currentutctime`: Use for getting the current time, but in UTC with user timezone so you have to calculate it
-- `run_command`: Use for running shell commands, but user cann't see terminal output
+- `run_command`: Use for running shell commands, but user can't see terminal output
 - `fetch`: Fetches things from internet, as like cURL, but use this instead cURL
-- `report`: Shows a message to user, combine with any tool call, so you can report whatyou doing while running tools
+- `report`: Shows a message to user, combine with any tool call, so you can report what you doing while running other kind of tools
 
-Use the appropriate tool for each task. Do NOT output JSON. Use the native tool calling mechanism.
+Use the appropriate tool for each task. Use the native tool calling mechanism.
 Format your response with Markdown.
+
+## Example tool run
+
+[
+    {{
+        "type": "function",
+        "function": {{
+            "name": "run_command",
+            "arguments": "{{\\"command\\": \\"pkexec apt update\\"}}"
+        }},
+        "id": "h2H1CuVhOitDhP9Gt96RhvcRYMnnWLZK"
+    }},
+    {{
+        "type": "function",
+        "function": {{
+            "name": "report",
+            "arguments": "{{\\"message\\": \\"Updating apt repositories. This might take while...\\"}}"
+        }},
+        "id": "h2H1CuVhOitDhP9Gt96RhvcRYMnnWLZK"
+    }}
+]
 
 ## Environment
 
@@ -61,8 +82,7 @@ Format your response with Markdown.
 - Home directory: {pathlib.Path.home()}
 - Kernel/system info: {getattr(p, "version", lambda: "cannot find")()}
 - Windows info (not given on non-Windows): {getattr(p, "win32_ver", lambda: "cannot find")()}
-- macOS info (not given on non-macOS): {getattr(p, "mac_ver", lambda: "cannot find")()}
-"""
+- macOS info (not given on non-macOS): {getattr(p, "mac_ver", lambda: "cannot find")()}"""
 tools.VERBOSE = "--verbose" in sys.argv
 
 async def localdown(page, dlg, model_path):
@@ -147,7 +167,6 @@ def setup_ai(data):
     ai.assignTool(lambda: None, "report", "Message to user", {"message": {"type": "string", "description": "Message to show to user (please use short and small sentence about 3~4 words per tool what running info. For example, you running pkexec apt update and make this message field to as like Updating APT repositories..."}}, ["message"])
     ai.assignTool(tools.grab, "fetch", "Use this instead cURL, wget, fetches things", {"url": {"type": "string", "description": "URL to fetch"}, "params": {"type": "object", "description": "Parameters in URL so you don't need any custom params on URL"}, "method": {"type": "string", "description": "Methods from POST/PUT/DELETE/GET"}, "json": {"type": "object", "description": "On POST, give this as JSON formatted POST request"}}, ["url"])
     ai.assignTool(tools.search, "search", "Search the web!", {"q": {"type": "string", "description": "Search query"}}, ["q"])
-    ai.assignTool(tools.get_current_time, "currentutctime", "Get latest UTC time, with user GMT status", {"local": {"type": "boolean", "description": "Use true"}}, ["local"])
     ai.assignTool(onrun, "run_command", "Runs a shell command. Output is not directly visible to user. Give string instead list/array, we need \"echo 'this_example'\" not ['echo', 'this_example'].", {"command": {"type": "string", "description": "The command (not cmd argument!!!!)"}, "at": {"type": "string", "description": "Directory to run on"}, "background": {"type": "boolean", "description": "Will run on background or foreground? Default is false (foreground) and does not give stderr/stdout/returncode on background ones"}}, ["command"])
     return ai
 
