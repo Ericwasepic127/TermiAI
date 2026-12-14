@@ -31,7 +31,13 @@ jobs:
         run: |
           chcp 65001
           pip install flet[all] pillow pyinstaller
-          flet build windows --verbose --no-compile-app --exclude dist/ --exclude .github/ --exclude .git/ --module-name termiai_main --yes
+          flet pack src/termiai_main.py ^
+              --name "TermiAI" ^
+              --product-name "TermiAI" ^
+              --product-version "1.2.0" ^
+              --file-description "Your personal AI assistant to help terminal" ^
+              --company-name "Ericwasepic127" ^
+              --yes -D
       - name: CWD saver
         run: |
           $batContent = @"
