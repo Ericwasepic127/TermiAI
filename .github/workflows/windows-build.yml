@@ -27,7 +27,7 @@ jobs:
       - name: Cache Flutter
         uses: actions/cache@v6
         with:
-          path: ${{ github.workspace }}\\flutter\\
+          path: C:\Users\runneradmin\flutter\
           key: win-flutter
           restore-keys: win-flutter
       - name: Build the app
