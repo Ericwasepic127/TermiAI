@@ -4,31 +4,31 @@ Hash: SHA512
 Architectures: amd64 arm64
 Codename: stable
 Components: main
-Date: Sat, 12 Dec 2026 19:00:03 +0000
+Date: Tue, 15 Dec 2026 05:19:16 +0000
 Description: Official APT repository for TermiAI
 Label: TermiAI
 Origin: TermiAI
 Suite: stable
 MD5Sum:
- f35ad16a04eea4887fe8cbf20ce69130             6557 Packages
- ec42ffe99a64b2b74957ac9ed7c32e78             1280 Packages.gz
- 1a6651b39647e7ebf7e945a8cb58b968              193 Release
+ 579bc733314c5272272ea811579151cd             6553 Packages
+ 9ec2217ec1579ba566aef2a5ded77d69             1277 Packages.gz
+ e34ee8fed0036cb4c58cfa78c80bc793              193 Release
 SHA1:
- 069a2c4e96c82955d0c81a4370cf56a98886149c             6557 Packages
- 77373f5919ec824c2a472c1206762d74ec6df397             1280 Packages.gz
- f7ca78b442ac1673030710f04a60d817b191b165              193 Release
+ 3acfd3fcd5b2ea51660d3eedda90483945cef982             6553 Packages
+ e4b967b9a9ff9e4138712cb1f2ca9b5a992e2ca8             1277 Packages.gz
+ 55ed93820513f8712f0bffca12d1c5f8404dd5ed              193 Release
 SHA256:
- 44e924b68642b5dc96b29c3419a136d5242c4b5aa0c470643a4f88bf0c51c6bb             6557 Packages
- a04dcb76e698f76019a6ba0e46f0cdc51c0fc6104355cc1cad49e86b3e87c9c3             1280 Packages.gz
- 98c1f4b13f779ddbe2d170a137d50ded2cf62d5bd8e3f8c4379fb3ab4b1b4219              193 Release
+ 182558778a16d420c8bf97fd827a271a4f95ba229ef458bf3619186b8cee5de2             6553 Packages
+ e2d1cd4ff9c0a7f836f17a72ff19035f3aee665a778a1350654ead7146e6199e             1277 Packages.gz
+ d510fe05e4e43f37dc0ee7652c5c970142389990873080f1ff084463ca272410              193 Release
 SHA512:
- c048d4a03b668320858f34af7ca05576d566c8165708d34c45aaaee3ec137a83920976fed4da38019b02b37774af5a6e413475041db29ec08283a9519f98758b             6557 Packages
- 6071389ae14b1b6e6f1a96b176b533665168160d869114baec0a7c8d5ce526fca5cadbd223c25776793f239d0c756df0a34d9f96cad00b4f169bc290b4558746             1280 Packages.gz
- 30e95bfa4a0c2ce6162f5d636d03d0f6db64ddae8699a9fe37cccf2d3964b269ea38069aff897ed9ac59b7ab37575f4dfd94fe058783d8dec13b694fc625f3fa              193 Release
+ 16301792321508c6111d2225d0cf90d02210bd882424452637bbc800d7a3b5cdeb91c06cee8c00c536d482cbb98d2aab04403de70bd01f734f4a2d5ddedd9674             6553 Packages
+ 0c07cd89e44647af3f1d2fdfd23f3a10d084a4eeb1f5ad411e7d48218c6added7861517afb3ff09af2cb8931f4295521b7579f239ae0d0cd348f4e1497cceef0             1277 Packages.gz
+ 33d47f4e767ef63a1d472c94e021455ea627d919bddfd40f1bf620a1dffc95e691fcc5657628cdf23917c54504ecf4de6154a358377f241e09b9f4b37153ecdb              193 Release
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQSo7sUFLTPmOJbu90npIkWH4hgkBgUCax2ZswAKCRDpIkWH4hgk
-BhGUAQCePOMuLxrsAQnVwJp++KnROpBedP37JiwMRgLETSMCugEAkU3menOgzjcq
-ekJZ+FCsGve6X4z/oHDl8j7faPiHawo=
-=47d2
+iHUEARYKAB0WIQSo7sUFLTPmOJbu90npIkWH4hgkBgUCayDN1AAKCRDpIkWH4hgk
+Bo0HAP4/5z2SYGnM+4tzAP4nojNthPh8o6F3upMusmNBazVeGAD+NARNhf+ErLE0
+mVIwdGBCAs3+z8gfbG+R9lKOf0ckYgU=
+=aEk6
 -----END PGP SIGNATURE-----
