@@ -11,22 +11,15 @@ permissions:
 
 jobs:
   build-and-publish:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-22.04-arm
     steps:
-      - run: |
-          mkdir -p ${{ github.workspace }}/.apt-cache/archives/partial
-          sudo rm -f /etc/apt/apt.conf.d/docker-clean || true
-          echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/01keep-debs
-      - name: Cache APT packages
+      - uses: actions/checkout@v7.0.1
+      - name: Cache Flutter
         uses: actions/cache@v6
         with:
-          path: /var/cache/apt/archives
-          key: apt-${{ matrix.os }}-webtrialbuild
-          restore-keys: |
-            apt-${{ matrix.os }}-webtrialbuild
-      - name: Check out repository
-        uses: actions/checkout@v7.0.1
-
+          path: ${{ github.workspace }}/flutter/
+          key: webtest-flutter
+          restore-keys: webtest-flutter
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:
@@ -58,7 +51,7 @@ jobs:
             --no-compile-packages \
             --yes \
             --verbose \
-            --base-url "/${GITHUB_REPOSITORY#*/}/"
+            --base-url "https://ericwasepic127.github.io/TermiAI/"
 
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4.1.0

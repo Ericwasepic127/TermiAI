@@ -43,7 +43,9 @@ os.makedirs(CONFIGS, exist_ok=True)
 os.makedirs(DATA, exist_ok=True)
 
 LOCKPATH = os.path.join(RUNTIMEDIR, ".lockfile")
-_lock_fd = open(LOCKPATH, "w")
+_lock_fd = open(LOCKPATH, "w+")
+_lock_info = open(LOCKPATH + ".info", "w+")
+[x.read() for x in (_lock_fd, _lock_info)]
 
 def acquire_lock(fd):
     if sys.platform == "win32":
@@ -58,8 +60,14 @@ try:
     acquire_lock(_lock_fd)
     _lock_fd.write(f"pid={os.getpid()} time={int(time.time())}\n")
     _lock_fd.flush()
+    _lock_info.write(f"pid={os.getpid()} time={int(time.time())}\n")
+    _lock_info.flush()
+    _lock_info.close()
 except (BlockingIOError, OSError):
-    print("TermiAI is already running!")
+    print("[ERROR]: TermiAI is already running!")
+    print("[INFO]: Lock details shown below")
+    print("[INFO]:", _lock_info.read() or _lock_fd.read() or "Unable to get info")
+    print("[WARNING]: If TermiAI is not running but this error continues, try removing %s file\nHighly not recommended step" % LOCKPATH)
     sys.exit(1)
 except SystemExit:
     raise
@@ -620,7 +628,7 @@ class LlamaServer:
 DEFAULTDATA = {
     "dark": False,
     "api": "x",
-    "search": True,
+    "searching": True,
     "customUrl": "",
     "customUrlApiKey": "",
     "instantSearch": True,
@@ -650,6 +658,6 @@ if __name__ == '__main__':
     aichat = AsyncAI(LiveJson("test.json"), "Helpful AI Assistant called TermiAI")
     aichat.assignTool(instantSearch, "ddgsearch", "Instant search API by duckduckgo, for quick lookups.", {"q": {"type": "string", "description": "Search query (no encode like test+example needed)"}}, ["q"])
     aichat.assignTool(deepsearch, "deepsearch", "Deep search API by LangSearch, for deep and unfindable questions.", {"q": {"type": "string", "description": "Search query (no encode like test+example needed)"}, "count": {"type": "integer", "description": "Total counts"}}, ["q"])
-    aichat.assignTool(get_current_time, "currentutctime", "Get latest time", {"local": {"type": "boolean", "description": "Only set to False if you think local time is wrong (mostly no, so use true)"}}, ["local"])
+    #aichat.assignTool(get_current_time, "currentutctime", "Get latest time", {"local": {"type": "boolean", "description": "Only set to False if you think local time is wrong (mostly no, so use true)"}}, ["local"])
     aichat.assignTool(grab, "fetch", "Fetch things from given URL", {"url": {"type": "string", "description": "URL to fetch"}, "params": {"type": "object", "description": "Parameters"}}, ["url"])
     print(asyncio.run(aichat.send("Hi! Can you get my local time clock in UTC please? And then grab latest Github News by that clock so u can fetch absalute latest!")))

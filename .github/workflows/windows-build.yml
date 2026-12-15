@@ -24,6 +24,12 @@ jobs:
           python-version: "3.14"
           cache: "pip"
           check-latest: false
+      - name: Cache Flutter
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}\\flutter\\
+          key: win-flutter
+          restore-keys: win-flutter
       - name: Build the app
         env:
             PYTHONUTF8: "1"
