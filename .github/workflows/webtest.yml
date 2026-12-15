@@ -17,7 +17,7 @@ jobs:
       - name: Cache Flutter
         uses: actions/cache@v6
         with:
-          path: ${{ github.workspace }}/flutter/
+          path: /home/runner/flutter/
           key: webtest-flutter
           restore-keys: webtest-flutter
       - name: Set up Python
