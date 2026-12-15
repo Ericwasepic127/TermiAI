@@ -33,7 +33,7 @@ jobs:
       - name: Cache Flutter
         uses: actions/cache@v6
         with:
-          path: ${{ github.workspace }}/flutter/
+          path: /home/runner/flutter/
           key: ${{ matrix.name }}-flutter
           restore-keys: ${{ matrix.name }}-flutter
       - name: Install APT indexing tools
