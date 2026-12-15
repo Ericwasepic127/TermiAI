@@ -567,10 +567,13 @@ class LlamaServer:
             "serve",
             "--model", self.modp.get(),
             "--port", str(self.port),
-            "--ctx-size", "3072",
+            "--ctx-size", "12288",
             "--threads", self.th,
-            "--no-ui",
-            "--reasoning", "off",
+            "-np", "1",
+            "-fa", "on",
+            "-ctk", "q8_0",
+            "-ctv", "q8_0",
+            "--jinja",
         ]
 
     @swrap
