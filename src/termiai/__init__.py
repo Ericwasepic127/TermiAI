@@ -49,6 +49,7 @@ You have access to these tools:
 - `run_command`: Use for running shell commands, but user can't see terminal output
 - `fetch`: Fetches things from internet, as like cURL, but use this instead cURL
 - `report`: Shows a message to user, combine with any tool call, so you can report what you doing while running other kind of tools
+  - Please do not run `report` tool when no other kind of (like search, fetch, run_command) tool is running
 
 Use the appropriate tool for each task. Use the native tool calling mechanism.
 Format your response with Markdown.
@@ -132,9 +133,6 @@ def window_event(e):
 
 def setup_ai(data):
     page = ft.context.page
-    dialog = ft.AlertDialog(
-        title=ft.Text("Request to run command"),
-    )
     noreturn = tools.Object()
     @tools.unerror(False)
     async def onrun(command="", at="", background=False):
@@ -158,6 +156,9 @@ def setup_ai(data):
             cf = page.run_task(tools.run_command, command, at)
             cf.add_done_callback(fgive)
         async with tools.alock:
+            dialog = ft.AlertDialog(
+                title=ft.Text("Request to run command"),
+            )
             dialog.on_dismiss = lambda e: f.done() or noreturn.get() or f.set_result("User closed confirmation dialog.")
             dialog.content = ft.Text("AI wants to run command %s at %s\nWould you like to continue?" % (command, at or os.getcwd()))
             dialog.actions = [ft.Button(content="YES", on_click=ok), ft.Button(content="NO", on_click=lambda e: noreturn.set(True) or page.pop_dialog() or f.set_result("User denied command execution."))]
@@ -181,6 +182,10 @@ def chatElem(page: ft.Page, dlg):
             main(page)
             page.pop_dialog()
             page.update()
+        dlg = ft.AlertDialog(
+            title=ft.Text("ARE YOU SURE TO DELETE CHAT?"),
+            content=ft.Text(f"Are YOU really sure to delete this chat?\nIf you don't know which chat you deleting, not recommended to proceed\n(TermiAI might restart)")
+        )
         dlg.actions = [ft.Button(content="YES, I'm sure", on_click=ok), ft.Button(content="CANCEL", on_click=lambda e: page.pop_dialog())]
         page.show_dialog(dlg)
     async def onsend(m):
@@ -235,6 +240,10 @@ def loadChatFromJson(page, name, dlg):
             main(page)
             page.pop_dialog()
             page.update()
+        dlg = ft.AlertDialog(
+            title=ft.Text("ARE YOU SURE TO DELETE CHAT?"),
+            content=ft.Text(f"Are YOU really sure to delete this chat?\nIf you don't know which chat you deleting, not recommended to proceed\n(TermiAI might restart)")
+        )
         dlg.actions = [ft.Button(content="YES, I'm sure", on_click=ok), ft.Button(content="CANCEL", on_click=lambda e: page.pop_dialog())]
         page.show_dialog(dlg)
     delBtn = ft.IconButton(
