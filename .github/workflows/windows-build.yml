@@ -39,7 +39,7 @@ jobs:
           pip install flet[all]
           New-Item -ItemType Directory -Force src/assets | Out-Null
           Copy-Item -Recurse -Force assets/* src/assets/
-          flet build windows --verbose --no-compile-app --exclude dist/ --exclude .github/ --exclude .git/ --module-name termiai_main --yes
+          flet build windows --verbose --no-compile-app --exclude dist/ --exclude .github/ --exclude .git/ --module-name termiai_main --yes --cleanup-app
       - name: CWD saver
         run: |
           $batContent = @"
