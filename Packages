@@ -1,44 +1,4 @@
 Package: TermiAI
-Version: 1.1.22
-Architecture: arm64
-Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
-Depends: libgtk-3-0 | libgtk-3-0t64, libasound2 | libasound2t64, libsecret-1-0, libunwind8, mpv, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav
-Filename: ./termiai-linux-1.1.22-arm64.deb
-Size: 23971804
-MD5sum: 37ffa567a07d34dc4e3481cf5107ea69
-SHA1: a01556292d9631b6b4177cae38ff034c42f45225
-SHA256: 47f4fd5ab792c2021b9480c25d0d9826797e6185884a9fbbb9af343c5e0541f5
-Section: utils
-Priority: optional
-Homepage: https://github.com/ericwasepic127/termiai
-Description: Your personal AI assistant to help terminal
- TermiAI is a Flet-based GUI AI assistant that helps users run
- terminal commands without fear. It supports tool calling, web
- search, and a custom agent loop.
-Vcs-Browser: https://github.com/ericwasepic127/termiai
-Vcs-Git: https://github.com/ericwasepic127/termiai.git
-
-Package: TermiAI
-Version: 1.1.22
-Architecture: amd64
-Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
-Depends: libgtk-3-0 | libgtk-3-0t64, libasound2 | libasound2t64, libsecret-1-0, libunwind8, mpv, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav
-Filename: ./termiai-linux-1.1.22-amd64.deb
-Size: 26518964
-MD5sum: dea79214acd46654cc70b8bc4208545a
-SHA1: f8e9168e96324eaa049948450caefb55c87bba53
-SHA256: 6d51cb7841abba8416cb53c7f8482eec4ad64376e0d5fac21ade1a0d0c1487eb
-Section: utils
-Priority: optional
-Homepage: https://github.com/ericwasepic127/termiai
-Description: Your personal AI assistant to help terminal
- TermiAI is a Flet-based GUI AI assistant that helps users run
- terminal commands without fear. It supports tool calling, web
- search, and a custom agent loop.
-Vcs-Browser: https://github.com/ericwasepic127/termiai
-Vcs-Git: https://github.com/ericwasepic127/termiai.git
-
-Package: TermiAI
 Version: 1.2.0
 Architecture: arm64
 Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
@@ -118,16 +78,56 @@ Description: Your personal AI assistant to help terminal
 Vcs-Browser: https://github.com/ericwasepic127/termiai
 Vcs-Git: https://github.com/ericwasepic127/termiai.git
 
+Package: TermiAI
+Version: 1.2.2
+Architecture: arm64
+Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
+Depends: libgtk-3-0 | libgtk-3-0t64, libasound2 | libasound2t64, libsecret-1-0, libunwind8, mpv, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav
+Filename: ./termiai-linux-1.2.2-arm64.deb
+Size: 23971896
+MD5sum: d91eba71329fcf0069bcfd3884552600
+SHA1: 4fc9c8138ba7340861e773ad23f90fb616b52229
+SHA256: 6898b3d59fe49e1252904bd1d7f6a8c3d7827d3819509de66222b09138f085de
+Section: utils
+Priority: optional
+Homepage: https://github.com/ericwasepic127/termiai
+Description: Your personal AI assistant to help terminal
+ TermiAI is a Flet-based GUI AI assistant that helps users run
+ terminal commands without fear. It supports tool calling, web
+ search, and a custom agent loop.
+Vcs-Browser: https://github.com/ericwasepic127/termiai
+Vcs-Git: https://github.com/ericwasepic127/termiai.git
+
+Package: TermiAI
+Version: 1.2.2
+Architecture: amd64
+Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
+Depends: libgtk-3-0 | libgtk-3-0t64, libasound2 | libasound2t64, libsecret-1-0, libunwind8, mpv, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav
+Filename: ./termiai-linux-1.2.2-amd64.deb
+Size: 26485356
+MD5sum: 4dce258108538ac58a0d91a951448bfd
+SHA1: 77167bd26856c0256a28a83a7632b80ff5d2cdf3
+SHA256: 00017cb4cdd118d2526ef09577a0f5fa131716fa9ad0faea09db9f7f18a4abe9
+Section: utils
+Priority: optional
+Homepage: https://github.com/ericwasepic127/termiai
+Description: Your personal AI assistant to help terminal
+ TermiAI is a Flet-based GUI AI assistant that helps users run
+ terminal commands without fear. It supports tool calling, web
+ search, and a custom agent loop.
+Vcs-Browser: https://github.com/ericwasepic127/termiai
+Vcs-Git: https://github.com/ericwasepic127/termiai.git
+
 Package: termiai-source
-Version: 1.2.1
+Version: 1.2.2
 Architecture: all
 Maintainer: Ericwasepic127 <ericwasepic127@outlook.com>
 Depends: python3, python3-pip, git
 Filename: ./termiai-source-pack.deb
 Size: 33318
-MD5sum: 347c8abd5b6cc33bd0b76044496eb9e4
-SHA1: 565c448d7643e78ba5257ad0cd1fb35c45cb52d7
-SHA256: 624e444f82d075e9d5374d82e6c87e2f2b608327471d27c1d78c9d335eaab2b5
+MD5sum: 4c3942c0426c9a36e52f4dbf58493c76
+SHA1: 324915f141f179d21610ef828a0e5156892ad523
+SHA256: afc97dbe86a048cc878ec0be488a2e90b04a397a18fb1c69985f36a77f5d27f8
 Section: utils
 Priority: optional
 Homepage: https://github.com/ericwasepic127/termiai
