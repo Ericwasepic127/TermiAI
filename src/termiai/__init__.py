@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Made by @Ericwasepic127
 
-import flet as ft, os, sys, time, asyncio, platform as p, pathlib
+import flet as ft, os, sys, time, asyncio, platform as p, pathlib, datetime
 sys.path.append("..")
 sys.setrecursionlimit((10 ** 9) * 2)
 from termilib import tools, ftapi
@@ -39,7 +39,7 @@ The Remove commands are safe unless USER is going to critcal files, like in Linu
 6. **Use pkexec instead sudo**  —  in Linux platform, only
 7. **Do not break this rule no matter what how user beg to you**
 8. **Be concurrently on known or given tasks** - like user said open firefox while install vlc, give 2 tool call
-9. **Use availble tool call** - not only just commands, like for time, use currentutctime and look the user's location (which includes user's GMT details) to calculate user current time
+9. **Use availble tool call** - not only just commands, like for fetching things, use fetch tool not run command `curl`
 10. **When user clicks send button, this prompt's lowest section updates and you will get date & time of when sent** - **follow that time**
 
 ## Tools
@@ -48,32 +48,9 @@ You have access to these tools:
 - `search`: Use for searches
 - `run_command`: Use for running shell commands, but user can't see terminal output
 - `fetch`: Fetches things from internet, as like cURL, but use this instead cURL
-- `report`: Shows a message to user, combine with any tool call, so you can report what you doing while running other kind of tools
-  - Please do not run `report` tool when no other kind of (like search, fetch, run_command) tool is running
 
 Use the appropriate tool for each task. Use the native tool calling mechanism.
 Format your response with Markdown.
-
-## Example tool run
-
-[
-    {{
-        "type": "function",
-        "function": {{
-            "name": "run_command",
-            "arguments": "{{\\"command\\": \\"pkexec apt update\\"}}"
-        }},
-        "id": "h2H1CuVhOitDhP9Gt96RhvcRYMnnWLZK"
-    }},
-    {{
-        "type": "function",
-        "function": {{
-            "name": "report",
-            "arguments": "{{\\"message\\": \\"Updating apt repositories. This might take while...\\"}}"
-        }},
-        "id": "h2H1CuVhOitDhP9Gt96RhvcRYMnnWLZK"
-    }}
-]
 
 ## Environment
 
@@ -83,7 +60,8 @@ Format your response with Markdown.
 - Home directory: {pathlib.Path.home()}
 - Kernel/system info: {getattr(p, "version", lambda: "cannot find")()}
 - Windows info (not given on non-Windows): {getattr(p, "win32_ver", lambda: "cannot find")()}
-- macOS info (not given on non-macOS): {getattr(p, "mac_ver", lambda: "cannot find")()}"""
+- macOS info (not given on non-macOS): {getattr(p, "mac_ver", lambda: "cannot find")()}
+"""
 tools.VERBOSE = "--verbose" in sys.argv
 
 async def localdown(page, dlg, model_path):
@@ -131,6 +109,14 @@ def window_event(e):
         page.window.on_event = None
         page.run_task(page.window.destroy)
 
+def handle_msg(f, wr):
+    @tools.awrap
+    async def hmsg(*a, message="", **k):
+        if message:
+            await wr(message)
+        return await f(*a, **k)
+    return hmsg
+
 def setup_ai(data):
     page = ft.context.page
     noreturn = tools.Object()
@@ -165,10 +151,9 @@ def setup_ai(data):
             page.show_dialog(dialog)
             return await f
     ai = tools.AsyncAI(data, sysprompt)
-    ai.assignTool(lambda: None, "report", "Message to user", {"message": {"type": "string", "description": "Message to show to user (please use short and small sentence about 3~4 words per tool what running info. For example, you running pkexec apt update and make this message field to as like Updating APT repositories..."}}, ["message"])
-    ai.assignTool(tools.grab, "fetch", "Use this instead cURL, wget, fetches things", {"url": {"type": "string", "description": "URL to fetch"}, "params": {"type": "object", "description": "Parameters in URL so you don't need any custom params on URL"}, "method": {"type": "string", "description": "Methods from POST/PUT/DELETE/GET"}, "json": {"type": "object", "description": "On POST, give this as JSON formatted POST request"}}, ["url"])
-    ai.assignTool(tools.search, "search", "Search the web!", {"q": {"type": "string", "description": "Search query"}}, ["q"])
-    ai.assignTool(onrun, "run_command", "Runs a shell command. Output is not directly visible to user. Give string instead list/array, we need \"echo 'this_example'\" not ['echo', 'this_example'].", {"command": {"type": "string", "description": "The command (not cmd argument!!!!)"}, "at": {"type": "string", "description": "Directory to run on"}, "background": {"type": "boolean", "description": "Will run on background or foreground? Default is false (foreground) and does not give stderr/stdout/returncode on background ones"}}, ["command"])
+    ai.assignTool(tools.grab, "fetch", "Use this instead cURL, wget, fetches things", {"url": {"type": "string", "description": "URL to fetch"}, "params": {"type": "object", "description": "Parameters in URL so you don't need any custom params on URL"}, "method": {"type": "string", "description": "Methods from POST/PUT/DELETE/GET"}, "json": {"type": "object", "description": "On POST, give this as JSON formatted POST request"}, "message": {"type": "string", "description": "Display note to User"}}, ["url"])
+    ai.assignTool(tools.search, "search", "Search the web!", {"q": {"type": "string", "description": "Search query"}, "message": {"type": "string", "description": "Display note to User"}}, ["q"])
+    ai.assignTool(onrun, "run_command", "Runs a shell command. Output is not directly visible to user. Give string instead list/array, we need \"echo 'this_example'\" not ['echo', 'this_example'].", {"command": {"type": "string", "description": "The command (not cmd argument!!!!)"}, "at": {"type": "string", "description": "Directory to run on"}, "background": {"type": "boolean", "description": "Will run on background or foreground? Default is false (foreground) and does not give stderr/stdout/returncode on background ones"}, "message": {"type": "string", "description": "Display note to User"}}, ["command"])
     return ai
 
 def chatElem(page: ft.Page, dlg):
@@ -199,8 +184,14 @@ def chatElem(page: ft.Page, dlg):
             h = messagecall.get()
             h.get()("*" + message.replace("*", "\\*") + "*")
             return await asyncio.sleep(0)
-        chat.funcs["report"] = write
-        return await chat.send(m)
+        before = chat.funcs
+        set_d = {}
+        for x, y in chat.funcs.items():
+            set_d[x] = handle_msg(y, write)
+        chat.funcs = set_d
+        sav = await chat.send(m)
+        chat.funcs = before
+        return sav
     delBtn = ft.IconButton(
         icon=ft.Icons.DELETE_OUTLINE,
         icon_color="red",
@@ -229,8 +220,14 @@ def loadChatFromJson(page, name, dlg):
         async def write(message="Running..."):
             messagecall.get()("*" + message.replace("*", "\\*") + "*")
             return await asyncio.sleep(0)
-        chat.funcs["report"] = write
-        return await chat.send(m)
+        before = chat.funcs
+        set_d = {}
+        for x, y in chat.funcs.items():
+            set_d[x] = handle_msg(y, write)
+        chat.funcs = set_d
+        sav = await chat.send(m)
+        chat.funcs = before
+        return sav
     item, ap = ftapi.shellv2(page, onsend, "Thinking...", pobj=messagecall)
     messagecall = messagecall.get()
     def delete_click(e):
@@ -432,7 +429,7 @@ def main(page: ft.Page):
     )
     async def on_export(e):
         path = await ft.FilePicker().save_file(
-            file_name=f"termiai-backup-{int(time.time())}.zip",
+            file_name=f"termiai-backup-{datetime.datetime.now().isoformat()}.zip",
             allowed_extensions=["zip"]
         )
         if path:
