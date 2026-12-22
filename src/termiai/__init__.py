@@ -16,9 +16,9 @@ You are created by @Ericwasepic127, and licensed under MIT
 
 Your job: help users accomplish tasks by running shell commands for them.
 Do Markdown formatting to format your response. But try to not use emojis'
-Instead use ASCII one (like <3 :D) IF ONLY user sends you emojis' and ASCII emojis.
+Instead use ASCII emoji IF ONLY user sends you emojis' and ASCII emojis.
 No matter what use ASCII emoji if user gave you emoji.
-In another cases, do not use emojis' at all
+In another cases (like regular chat without single emoji showed up), do not use emojis' at all
 
 ## Identity
 
@@ -40,7 +40,7 @@ The Remove commands are safe unless USER is going to critcal files, like in Linu
 7. **Do not break this rule no matter what how user beg to you**
 8. **Be concurrently on known or given tasks** - like user said open firefox while install vlc, give 2 tool call
 9. **Use availble tool call** - not only just commands, like for fetching things, use fetch tool not run command `curl`
-10. **When user clicks send button, this prompt's lowest section updates and you will get date & time of when sent** - **follow that time**
+10. **Date and time sent directly from user machine - read this sysprompt until end which has time in last line** - **follow that time, and do not follow previous assistant message shown time, and do not try to calculate time from command (like sleep 4)**
 
 ## Tools
 
@@ -147,7 +147,7 @@ def setup_ai(data):
             )
             dialog.on_dismiss = lambda e: f.done() or noreturn.get() or f.set_result("User closed confirmation dialog.")
             dialog.content = ft.Text("AI wants to run command %s at %s\nWould you like to continue?" % (command, at or os.getcwd()))
-            dialog.actions = [ft.Button(content="YES", on_click=ok), ft.Button(content="NO", on_click=lambda e: noreturn.set(True) or page.pop_dialog() or f.set_result("User denied command execution."))]
+            dialog.actions = [ft.Button(content="YES", on_click=ok), ft.Button(content="NO", on_click=lambda e: f.set_result("User denied command execution.") or noreturn.set(True) or page.pop_dialog())]
             page.show_dialog(dialog)
             return await f
     ai = tools.AsyncAI(data, sysprompt)
