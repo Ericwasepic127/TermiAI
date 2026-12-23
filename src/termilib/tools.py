@@ -25,6 +25,7 @@ DATA = platformdirs.user_data_dir("TermiAI")
 JOIN = os.path.join
 LIST = os.listdir
 llamapath = shutil.which("llama")
+lsm = shutil.which("lsm")
 CHATS = JOIN(CONFIGS, "chat.json")
 APPCONFIG = None
 CHATJSON = None
@@ -563,8 +564,7 @@ class LlamaServer:
         self.log("port:", self.port)
         self.log("threads:", self.th)
         return [
-            llamapath,
-            "serve",
+            *([lsm] if lsm else [llamapath, "serve"]),
             "--model", self.modp.get(),
             "--port", str(self.port),
             "--ctx-size", "12288",
