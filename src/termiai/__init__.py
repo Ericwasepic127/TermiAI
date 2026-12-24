@@ -149,7 +149,9 @@ def setup_ai(data):
             dialog.content = ft.Text("AI wants to run command %s at %s\nWould you like to continue?" % (command, at or os.getcwd()))
             dialog.actions = [ft.Button(content="YES", on_click=ok), ft.Button(content="NO", on_click=lambda e: f.set_result("User denied command execution.") or noreturn.set(True) or page.pop_dialog())]
             page.show_dialog(dialog)
-            return await f
+            res = await f
+            noreturn.clear()
+        return res
     ai = tools.AsyncAI(data, sysprompt)
     ai.assignTool(tools.grab, "fetch", "Use this instead cURL, wget, fetches things", {"url": {"type": "string", "description": "URL to fetch"}, "params": {"type": "object", "description": "Parameters in URL so you don't need any custom params on URL"}, "method": {"type": "string", "description": "Methods from POST/PUT/DELETE/GET"}, "json": {"type": "object", "description": "On POST, give this as JSON formatted POST request"}, "message": {"type": "string", "description": "Display note to User"}}, ["url"])
     ai.assignTool(tools.search, "search", "Search the web!", {"q": {"type": "string", "description": "Search query"}, "message": {"type": "string", "description": "Display note to User"}}, ["q"])
@@ -338,11 +340,9 @@ def main(page: ft.Page):
             tools.APPCONFIG["customApi"] = True
             tools.APPCONFIG["api"] = "c"
             api_key.disabled = endpoint.disabled = modelai.disabled = False
-            tools.MODEL = tools.APPCONFIG.get("customModel", "")
-            tools.KEY = tools.APPCONFIG.get("customUrlApiKey", "")
-            endpoint.value = tools.APPCONFIG.get("customUrl", "")
-            api_key.value = tools.KEY
-            modelai.value = tools.MODEL
+            endpoint.value = tools.URL = tools.APPCONFIG.get("customUrl", "")
+            api_key.value = tools.KEY = tools.APPCONFIG.get("customUrlApiKey", "")
+            modelai.value = tools.MODEL = tools.APPCONFIG.get("customModel", "")
         else:
             api_key.disabled = endpoint.disabled = modelai.disabled = True
             tools.APPCONFIG["customApi"] = False

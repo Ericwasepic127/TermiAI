@@ -1,0 +1,2 @@
+#!/bin/sh
+CURRENTCWDSAVE="$(pwd)" prep-python -m flet.cli run termiai_main.py "$@"

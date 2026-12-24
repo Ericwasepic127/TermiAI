@@ -492,7 +492,7 @@ class AsyncAI:
         returned = await self.post(dclon)
         c = returned.get("choices")
         if not c:
-            if llamapath and returned.get("error").get("message") == "Loading model" and returned.get("error").get("code") == 503:
+            if (lsm or llamapath) and returned.get("error").get("message") == "Loading model" and returned.get("error").get("code") == 503:
                 await asyncio.sleep(1.5)
                 append_message("assistant", "local model not loaded resending", clone)
                 self.data["messages"] = [c for c in clone if c.get("role") != "system"]
@@ -547,7 +547,7 @@ class AsyncAI:
 
 class LlamaServer:
     def __init__(self, modp, port=43210, threads=None):
-        if not llamapath:
+        if not llamapath or not lsm:
             raise FileNotFoundError("llama executable not found")
 
         self.modp = Object(modp)
@@ -656,7 +656,7 @@ KEY = APPCONFIG.get("customUrlApiKey") if APPCONFIG.get("customApi") else None
 MODEL = APPCONFIG.get("customModel") if APPCONFIG.get("customApi") else ""
 INSTANTSEARCH = APPCONFIG.get("instantSearch", True)
 EFFORT = APPCONFIG.get("reasoning_effort")
-if llamapath:
+if llamapath or lsm:
     LLAMAMOD = LlamaServer(APPCONFIG.get("customLocation"))
 
 if __name__ == '__main__':
